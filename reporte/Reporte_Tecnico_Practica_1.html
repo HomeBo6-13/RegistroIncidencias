@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reporte técnico — Práctica 1 Unidad 3</title>
+  <style>
+    :root { --primary:#0f3d5e; --accent:#00897b; --border:#cbd5e1; --muted:#475569; }
+    * { box-sizing:border-box; }
+    body { font-family:'Segoe UI',system-ui,sans-serif; color:#1e293b; line-height:1.55; margin:0; padding:2rem; background:#f4f7fa; }
+    .page { max-width:900px; margin:0 auto; background:#fff; padding:2.5rem 3rem; box-shadow:0 4px 16px rgba(15,61,94,.08); }
+    header { border-bottom:4px solid var(--primary); padding-bottom:1rem; margin-bottom:1.5rem; }
+    .uni { font-size:.85rem; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+    h1 { font-size:1.7rem; color:var(--primary); margin:.4rem 0; }
+    h2 { font-size:1.2rem; color:var(--primary); border-bottom:2px solid #e2e8f0; padding-bottom:.4rem; margin-top:2rem; }
+    h3 { font-size:1rem; color:var(--accent); margin-top:1.2rem; }
+    table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:.92rem; }
+    th,td { border:1px solid var(--border); padding:.65rem .8rem; text-align:left; vertical-align:top; }
+    th { background:var(--primary); color:#fff; }
+    .slot { border:2px dashed var(--border); background:#f8fafc; min-height:120px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:.85rem; border-radius:8px; margin:.6rem 0 1rem; }
+    .note { background:#fef3c7; border-left:5px solid #f59e0b; padding:.8rem 1rem; margin:1rem 0; }
+    code { background:#e2e8f0; padding:.1rem .35rem; border-radius:4px; font-size:.9em; }
+    footer { margin-top:2rem; border-top:1px solid var(--border); padding-top:1rem; font-size:.85rem; color:var(--muted); }
+    @media print { body { background:#fff; padding:0; } .page { box-shadow:none; } }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="uni">Universidad Tecnológica de la Costa · Dirección de Tecnologías de la Información (DITI)</div>
+    <h1>Reporte técnico — Práctica 1</h1>
+    <div><strong>Asignatura:</strong> Desarrollo Móvil Integral · <strong>Unidad:</strong> 3. Pruebas y Liberación del desarrollo móvil</div>
+    <div><strong>Profesor:</strong> MIA. César Geovanni Machuca Pereida</div>
+    <div><strong>Alumno(a):</strong> ______________________________ · <strong>Fecha:</strong> ____________</div>
+  </header>
+
+  <h2>1. Objetivo</h2>
+  <p>Aplicar pruebas unitarias y de compatibilidad sobre una aplicación móvil funcional, implementar la solicitud en contexto (<em>Just-in-Time</em>) de permisos sensibles y contrastar técnicamente los paquetes compilados en modo <strong>Debug</strong> y <strong>Release</strong>.</p>
+  <p>Aplicación desarrollada: <strong>Registro de Incidencias</strong> (Kotlin + Jetpack Compose), con cálculo numérico de totales, captura con cámara, selección desde Photo Picker y obtención de GPS.</p>
+
+  <h2>2. Actividad 1 — Pruebas unitarias y de compatibilidad</h2>
+  <h3>2.1 Pruebas unitarias JUnit (5 automatizadas, mínimo solicitado: 3)</h3>
+  <table>
+    <tr><th>Prueba</th><th>Regla validada</th><th>Resultado</th></tr>
+    <tr><td><code>subtotal_multiplicaCantidadPorPrecioUnitario</code></td><td>3 × 12.50 = 37.50</td><td>✅ PASA</td></tr>
+    <tr><td><code>aplicarDescuento_restaElPorcentajeDelSubtotal</code></td><td>200 con 10% = 180</td><td>✅ PASA</td></tr>
+    <tr><td><code>total_aplicaDescuentoYDespuesElImpuesto</code></td><td>2 × 100, −10%, +16% = 208.80</td><td>✅ PASA</td></tr>
+    <tr><td><code>validarFolio_aceptaFormatoIncGuionCuatroDigitos</code></td><td>Formato INC-0000</td><td>✅ PASA</td></tr>
+    <tr><td><code>subtotal_rechazaCantidadNegativa</code></td><td>Excepción ante valor inválido</td><td>✅ PASA</td></tr>
+  </table>
+  <p>Comando: <code>.\gradlew.bat testDebugUnitTest</code> → <strong>BUILD SUCCESSFUL, 5/5 pruebas</strong>. Antes de implementar la lógica se observó la fase ROJA: <em>5 tests completed, 5 failed</em>.</p>
+  <div class="slot">PEGAR CAPTURA: pestaña "Test" de Android Studio con las 5 pruebas en verde</div>
+
+  <h3>2.2 Compatibilidad en dos tamaños de pantalla</h3>
+  <p>El layout usa <code>BoxWithConstraints</code>: una columna por debajo de 600 dp (teléfono compacto) y dos columnas en pantallas iguales o superiores (tableta). El manifiesto declara <code>android:windowSoftInputMode="adjustResize"</code> para que el teclado virtual no oculte campos ni botones.</p>
+  <div class="slot">PEGAR CAPTURA: teléfono compacto (~5", 1080×1920, 420 dpi)</div>
+  <div class="slot">PEGAR CAPTURA: tableta / pantalla grande (1200×1920, 320 dpi)</div>
+
+  <h2>3. Actividad 2 — Políticas de permisos</h2>
+  <table>
+    <tr><th>Función</th><th>Mecanismo</th><th>Momento de la petición</th></tr>
+    <tr><td>Cámara</td><td><code>RequestPermission(CAMERA)</code> + <code>TakePicturePreview</code></td><td>Al pulsar "Capturar foto"</td></tr>
+    <tr><td>Galería</td><td>Photo Picker (<code>PickVisualMedia</code>)</td><td>Al pulsar "Elegir imagen"; sin <code>READ_EXTERNAL_STORAGE</code></td></tr>
+    <tr><td>GPS</td><td><code>RequestPermission(ACCESS_FINE_LOCATION)</code> + <code>LocationManager</code></td><td>Al pulsar "Obtener ubicación"</td></tr>
+  </table>
+  <p><code>MainActivity.onCreate()</code> no solicita ningún permiso: se cumplen las peticiones <em>Just-in-Time</em>. Ante "No permitir", la tarjeta correspondiente se marca como rechazada, su botón se deshabilita y aparece <strong>Ir a ajustes del sistema</strong>; las otras funciones siguen activas y la app no se cierra.</p>
+  <div class="slot">PEGAR CAPTURA: diálogo de concesión de cámara / GPS</div>
+  <div class="slot">PEGAR CAPTURA: rechazo controlado con mensaje y botón "Ir a ajustes"</div>
+
+  <h2>4. Actividad 3 — Comparativa Debug vs Release</h2>
+  <table>
+    <tr><th>Indicador técnico</th><th>Compilación Debug</th><th>Compilación Release</th></tr>
+    <tr><td><strong>Tamaño final del archivo (MB)</strong></td><td>8.66 MB</td><td>0.99 MB</td></tr>
+    <tr><td><strong>Visibilidad de mensajes de consola (Logs)</strong></td><td>Presentes: el DEX contiene <code>onCreate: aplicación iniciada</code> y el APK es <code>debuggable</code>; visibles en logcat.</td><td>Eliminados por R8 mediante <code>-assumenosideeffects class android.util.Log</code>: el DEX no contiene la cadena y el APK no es <code>debuggable</code>.</td></tr>
+    <tr><td><strong>Estado de ofuscación y firma digital</strong></td><td>Certificado temporal <code>Android Debug</code>; sin ofuscar; <code>applicationId</code> con sufijo <code>.debug</code>.</td><td>Keystore oficial local; firma verificada con <code>apksigner</code> (esquema v2, RSA 2048, DN CN=Registro de Incidencias); clases ofuscadas por R8 (<code>mapping.txt</code> generado).</td></tr>
+    <tr><td><strong>Estabilidad en dispositivo físico</strong></td><td><em>Pendiente: registrar resultado en el teléfono</em></td><td><em>Pendiente: registrar resultado en el teléfono</em></td></tr>
+  </table>
+  <p>La medición se tomó sobre los archivos generados: <code>app-debug.apk</code> (9,084,684 bytes) y <code>app-release.apk</code> (1,036,897 bytes). El modelo <code>Incidencia</code> es <code>@Serializable</code> y las reglas de ProGuard conservan sus serializadores, por lo que la ofuscación no afecta el JSON; las llamadas a sensores se protegen con reglas <code>-keep</code> y se envuelven en <code>try/catch</code>.</p>
+  <div class="note"><strong>Verificación pendiente (S9):</strong> instalar el Release en el teléfono físico y comprobar que el JSON serializado se muestra y que cámara/GPS responden igual que en Debug.</div>
+  <div class="slot">PEGAR CAPTURA: APK Release instalado y funcionando en dispositivo físico</div>
+
+  <h2>5. Entregables</h2>
+  <table>
+    <tr><th>#</th><th>Entregable</th><th>Estado</th></tr>
+    <tr><td>1</td><td>Repositorio de código fuente con carpeta de pruebas y manifiesto depurado</td><td>✅ Proyecto local <code>RegistroIncidencias</code> (publicarlo en GitHub queda al alumno)</td></tr>
+    <tr><td>2</td><td>Paquete Release firmado (.apk/.aab)</td><td>✅ <code>app-release.apk</code> firmado y ofuscado</td></tr>
+    <tr><td>3</td><td>Reporte técnico en PDF</td><td>⏳ Completar capturas y exportar este documento a PDF</td></tr>
+  </table>
+
+  <footer>
+    Práctica de Ejercicios Unidad 3. Pruebas y Liberación del desarrollo móvil — Práctica 1.<br />
+    Para exportar: abrir en el navegador → Ctrl+P → Destino "Guardar como PDF".
+  </footer>
+</div>
+</body>
+</html>

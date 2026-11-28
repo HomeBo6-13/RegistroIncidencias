@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose dibuja su propio tema; el estilo del sistema solo evita la ActionBar. -->
+    <style name="Theme.RegistroIncidencias" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#0F3D5E</item>
+        <item name="android:statusBarColor">#0F3D5E</item>
+        <item name="android:windowBackground">#F4F7FA</item>
+    </style>
+</resources>
