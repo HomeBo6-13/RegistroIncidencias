@@ -1,0 +1,5 @@
+﻿=== DEBUG (APK con applicationId .debug) ===
+11-28 09:51:10.127 20399 20399 D RegistroIncidencias: onCreate: aplicaci├│n iniciada
+
+=== RELEASE (paquete firmado, sin logs tras R8) ===
+(sin entradas para el tag RegistroIncidencias)

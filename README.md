@@ -61,13 +61,18 @@ keytool -genkeypair -v -keystore incidencias-release.jks -alias incidencias `
 Verificación realizada con `apksigner verify --print-certs`: esquema v2,
 1 firmante, RSA 2048.
 
-## Evidencias pendientes de tu dispositivo
+## Evidencias en dispositivo (completadas)
 
-Este entorno no tiene ningún dispositivo conectado (`adb devices` vacío), así
-que estas capturas deben tomarse en tu teléfono/emulador y pegarse en
-`reporte/Reporte_Tecnico_Practica_1.html`:
+Con el teléfono conectado por ADB se capturó en `capturas/`:
 
-1. Ejecución de las 5 pruebas unitarias (pestaña Test de Android Studio).
-2. Pantalla en teléfono compacto (~5") y en tableta/pantalla grande.
-3. Flujo de permisos: concesión y rechazo controlado de cámara y GPS.
-4. Instalación y funcionamiento del APK Release en dispositivo físico.
+1. Las 14 pruebas unitarias en verde (`16_resultado_pruebas_junit.png`).
+2. Teléfono 1080×2400/440 dpi y pantalla grande simulada con
+   `wm size 1400x2000` + `wm density 320` (configuración restaurada después).
+3. Diálogos de concesión de cámara y GPS, rechazo controlado de GPS con botón
+   deshabilitado y acceso a ajustes, y Photo Picker nativo.
+4. APK Release instalado en físico: GPS devolvió coordenadas y el JSON del
+   modelo serializó correctamente con R8 activo (`13_registro_json_release.png`).
+5. `logcat`: el tag `RegistroIncidencias` aparece en Debug y no en Release.
+
+Todas las imágenes están incrustadas en `reporte/Reporte_Tecnico_Practica_1.html`
+y en el PDF generado a partir de él.

@@ -9,7 +9,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -75,6 +74,16 @@ fun RegistroIncidenciasApp() {
     var latitud by remember { mutableStateOf<Double?>(null) }
     var longitud by remember { mutableStateOf<Double?>(null) }
     var ultimoJson by remember { mutableStateOf("") }
+    // Estado de permisos guardado en Compose: el sistema no fuerza una recomposicion
+    // cuando el usuario vuelve del dialogo, asi que se actualiza en los callbacks.
+    var camaraConcedida by remember {
+        mutableStateOf(estadoCamara(context) == EstadoPermiso.CONCEDIDO)
+    }
+    var gpsConcedido by remember {
+        mutableStateOf(estadoUbicacion(context) == EstadoPermiso.CONCEDIDO)
+    }
+    var camaraSolicitada by remember { mutableStateOf(false) }
+    var gpsSolicitado by remember { mutableStateOf(false) }
     var camaraDenegada by remember { mutableStateOf(false) }
     var gpsDenegado by remember { mutableStateOf(false) }
 
@@ -94,6 +103,7 @@ fun RegistroIncidenciasApp() {
     val launcherCamara = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { concedido ->
+        camaraConcedida = concedido
         camaraDenegada = !concedido
         estado = if (concedido) {
             "Cámara concedida. Se abre la captura."
@@ -119,6 +129,7 @@ fun RegistroIncidenciasApp() {
     val launcherGps = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { concedido ->
+        gpsConcedido = concedido
         gpsDenegado = !concedido
         if (concedido) {
             val ubicacion = leerUltimaUbicacion(context)
@@ -135,14 +146,16 @@ fun RegistroIncidenciasApp() {
     }
 
     // Un rechazo deshabilita solo su función; el otro permiso sigue intacto (S7).
-    val camaraSistema = estadoCamara(context)
-    val camara = if (camaraDenegada && camaraSistema != EstadoPermiso.CONCEDIDO) {
-        EstadoPermiso.DENEGADO
-    } else camaraSistema
-    val gpsSistema = estadoUbicacion(context)
-    val gps = if (gpsDenegado && gpsSistema != EstadoPermiso.CONCEDIDO) {
-        EstadoPermiso.DENEGADO
-    } else gpsSistema
+    val camara = when {
+        camaraDenegada -> EstadoPermiso.DENEGADO
+        camaraConcedida -> EstadoPermiso.CONCEDIDO
+        else -> EstadoPermiso.PENDIENTE
+    }
+    val gps = when {
+        gpsDenegado -> EstadoPermiso.DENEGADO
+        gpsConcedido -> EstadoPermiso.CONCEDIDO
+        else -> EstadoPermiso.PENDIENTE
+    }
 
     fun registrar() {
         val cantidad = cantidadText.toIntOrNull() ?: 0
@@ -251,6 +264,7 @@ fun RegistroIncidenciasApp() {
                         if (camara == EstadoPermiso.CONCEDIDO) {
                             launcherFoto.launch(null)
                         } else {
+                            camaraSolicitada = true
                             launcherCamara.launch(Manifest.permission.CAMERA)
                         }
                     },
@@ -284,6 +298,7 @@ fun RegistroIncidenciasApp() {
                                 "El dispositivo aún no reporta posición."
                             }
                         } else {
+                            gpsSolicitado = true
                             launcherGps.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                         }
                     },
@@ -307,8 +322,10 @@ fun RegistroIncidenciasApp() {
 
                 OutlinedButton(
                     onClick = {
-                        camaraDenegada = estadoCamara(context) != EstadoPermiso.CONCEDIDO
-                        gpsDenegado = estadoUbicacion(context) != EstadoPermiso.CONCEDIDO
+                        camaraConcedida = estadoCamara(context) == EstadoPermiso.CONCEDIDO
+                        gpsConcedido = estadoUbicacion(context) == EstadoPermiso.CONCEDIDO
+                        camaraDenegada = camaraSolicitada && !camaraConcedida
+                        gpsDenegado = gpsSolicitado && !gpsConcedido
                         estado = "Estado de permisos verificado de nuevo."
                     },
                     modifier = Modifier.fillMaxWidth()
@@ -344,8 +361,14 @@ fun RegistroIncidenciasApp() {
 
             if (esTableta) {
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    Box(Modifier.weight(1f)) { campos() }
-                    Box(Modifier.weight(1f)) { acciones() }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) { campos() }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) { acciones() }
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

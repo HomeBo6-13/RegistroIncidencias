@@ -17,6 +17,8 @@
     th,td { border:1px solid var(--border); padding:.65rem .8rem; text-align:left; vertical-align:top; }
     th { background:var(--primary); color:#fff; }
     .slot { border:2px dashed var(--border); background:#f8fafc; min-height:120px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:.85rem; border-radius:8px; margin:.6rem 0 1rem; }
+    .shot { width:100%; max-width:520px; border:1px solid var(--border); border-radius:8px; display:block; margin:.5rem auto .2rem; }
+    .cap { font-size:.82rem; color:var(--muted); text-align:center; margin-bottom:1rem; font-style:italic; }
     .note { background:#fef3c7; border-left:5px solid #f59e0b; padding:.8rem 1rem; margin:1rem 0; }
     code { background:#e2e8f0; padding:.1rem .35rem; border-radius:4px; font-size:.9em; }
     footer { margin-top:2rem; border-top:1px solid var(--border); padding-top:1rem; font-size:.85rem; color:var(--muted); }
@@ -47,13 +49,18 @@
     <tr><td><code>validarFolio_aceptaFormatoIncGuionCuatroDigitos</code></td><td>Formato INC-0000</td><td>✅ PASA</td></tr>
     <tr><td><code>subtotal_rechazaCantidadNegativa</code></td><td>Excepción ante valor inválido</td><td>✅ PASA</td></tr>
   </table>
-  <p>Comando: <code>.\gradlew.bat testDebugUnitTest</code> → <strong>BUILD SUCCESSFUL, 5/5 pruebas</strong>. Antes de implementar la lógica se observó la fase ROJA: <em>5 tests completed, 5 failed</em>.</p>
-  <div class="slot">PEGAR CAPTURA: pestaña "Test" de Android Studio con las 5 pruebas en verde</div>
+  <p>Comando: <code>.\gradlew.bat testDebugUnitTest</code> → <strong>BUILD SUCCESSFUL</strong>. Antes de implementar la lógica se observó la fase ROJA: <em>5 tests completed, 5 failed</em>. Tras la verificación independiente se añadieron 9 pruebas de frontera: <strong>14 tests, 0 failures, 0 skipped, 100% successful</strong>.</p>
+  <img class="shot" src="../capturas/16_resultado_pruebas_junit.png" alt="Resultado de las 14 pruebas unitarias" />
+  <div class="cap">Figura 1. Informe Gradle de las 14 pruebas unitarias ejecutadas.</div>
 
   <h3>2.2 Compatibilidad en dos tamaños de pantalla</h3>
-  <p>El layout usa <code>BoxWithConstraints</code>: una columna por debajo de 600 dp (teléfono compacto) y dos columnas en pantallas iguales o superiores (tableta). El manifiesto declara <code>android:windowSoftInputMode="adjustResize"</code> para que el teclado virtual no oculte campos ni botones.</p>
-  <div class="slot">PEGAR CAPTURA: teléfono compacto (~5", 1080×1920, 420 dpi)</div>
-  <div class="slot">PEGAR CAPTURA: tableta / pantalla grande (1200×1920, 320 dpi)</div>
+  <p>El layout usa <code>BoxWithConstraints</code>: una columna por debajo de 600 dp (teléfono) y dos columnas en pantallas iguales o superiores (tableta). El manifiesto declara <code>android:windowSoftInputMode="adjustResize"</code>. Se probó en el dispositivo físico a 1080×2400 / 440 dpi y, mediante una configuración temporal <code>wm size 1400x2000</code> + <code>wm density 320</code> (restaurada al terminar), a 1400×2000 / 320 dpi. No hay botones ni campos cortados; con el teclado abierto los campos siguen visibles.</p>
+  <img class="shot" src="../capturas/01_release_inicio.png" alt="Pantalla en teléfono" />
+  <div class="cap">Figura 2. Configuración de teléfono: 1080×2400, 440 dpi.</div>
+  <img class="shot" src="../capturas/11_formulario_lleno.png" alt="Teclado virtual sin ocultar campos" />
+  <div class="cap">Figura 3. Teclado virtual desplegado: los campos permanecen visibles (adjustResize).</div>
+  <img class="shot" src="../capturas/14_tableta_1400x2000.png" alt="Pantalla en tableta" />
+  <div class="cap">Figura 4. Configuración de pantalla grande: 1400×2000, 320 dpi, disposición en dos columnas.</div>
 
   <h2>3. Actividad 2 — Políticas de permisos</h2>
   <table>
@@ -63,27 +70,40 @@
     <tr><td>GPS</td><td><code>RequestPermission(ACCESS_FINE_LOCATION)</code> + <code>LocationManager</code></td><td>Al pulsar "Obtener ubicación"</td></tr>
   </table>
   <p><code>MainActivity.onCreate()</code> no solicita ningún permiso: se cumplen las peticiones <em>Just-in-Time</em>. Ante "No permitir", la tarjeta correspondiente se marca como rechazada, su botón se deshabilita y aparece <strong>Ir a ajustes del sistema</strong>; las otras funciones siguen activas y la app no se cierra.</p>
-  <div class="slot">PEGAR CAPTURA: diálogo de concesión de cámara / GPS</div>
-  <div class="slot">PEGAR CAPTURA: rechazo controlado con mensaje y botón "Ir a ajustes"</div>
+  <img class="shot" src="../capturas/02_permiso_camara_dialogo.png" alt="Diálogo de permiso de cámara" />
+  <div class="cap">Figura 5. Petición Just-in-Time de cámara al pulsar "Capturar foto".</div>
+  <img class="shot" src="../capturas/06_permiso_gps_dialogo.png" alt="Diálogo de permiso de GPS" />
+  <div class="cap">Figura 6. Petición Just-in-Time de ubicación al pulsar "Obtener ubicación".</div>
+  <img class="shot" src="../capturas/03_permiso_camara_concedido.png" alt="Cámara concedida" />
+  <div class="cap">Figura 7. Cámara concedida; las demás funciones siguen disponibles.</div>
+  <img class="shot" src="../capturas/08_permiso_gps_rechazado.png" alt="Rechazo controlado de GPS" />
+  <div class="cap">Figura 8. Rechazo de GPS: botón deshabilitado y opción "Ir a ajustes del sistema"; la cámara sigue concedida.</div>
+  <img class="shot" src="../capturas/09_photo_picker.png" alt="Photo Picker nativo" />
+  <div class="cap">Figura 9. Photo Picker nativo: "solo tendrá acceso a las fotos que selecciones".</div>
+  <img class="shot" src="../capturas/10_galeria_seleccionada.png" alt="Imagen seleccionada" />
+  <div class="cap">Figura 10. Imagen puntual seleccionada mediante URI content://, sin permiso de almacenamiento.</div>
 
   <h2>4. Actividad 3 — Comparativa Debug vs Release</h2>
   <table>
     <tr><th>Indicador técnico</th><th>Compilación Debug</th><th>Compilación Release</th></tr>
     <tr><td><strong>Tamaño final del archivo (MB)</strong></td><td>8.66 MB</td><td>0.99 MB</td></tr>
-    <tr><td><strong>Visibilidad de mensajes de consola (Logs)</strong></td><td>Presentes: el DEX contiene <code>onCreate: aplicación iniciada</code> y el APK es <code>debuggable</code>; visibles en logcat.</td><td>Eliminados por R8 mediante <code>-assumenosideeffects class android.util.Log</code>: el DEX no contiene la cadena y el APK no es <code>debuggable</code>.</td></tr>
+    <tr><td><strong>Visibilidad de mensajes de consola (Logs)</strong></td><td><code>logcat -s RegistroIncidencias:D</code> muestra <code>D RegistroIncidencias: onCreate: aplicación iniciada</code>.</td><td>Sin entradas para ese tag: R8 aplicó <code>-assumenosideeffects class android.util.Log</code> y el APK no es <code>debuggable</code>.</td></tr>
     <tr><td><strong>Estado de ofuscación y firma digital</strong></td><td>Certificado temporal <code>Android Debug</code>; sin ofuscar; <code>applicationId</code> con sufijo <code>.debug</code>.</td><td>Keystore oficial local; firma verificada con <code>apksigner</code> (esquema v2, RSA 2048, DN CN=Registro de Incidencias); clases ofuscadas por R8 (<code>mapping.txt</code> generado).</td></tr>
-    <tr><td><strong>Estabilidad en dispositivo físico</strong></td><td><em>Pendiente: registrar resultado en el teléfono</em></td><td><em>Pendiente: registrar resultado en el teléfono</em></td></tr>
+    <tr><td><strong>Estabilidad en dispositivo físico</strong></td><td>Instalado y ejecutado sin cierres inesperados; formulario y permisos operativos.</td><td>Instalado sobre Xiaomi 22101320G (Android 15): sin crashes, GPS devolvió 21.89784784, -105.16473905, Photo Picker y serialización JSON funcionaron.</td></tr>
   </table>
   <p>La medición se tomó sobre los archivos generados: <code>app-debug.apk</code> (9,084,684 bytes) y <code>app-release.apk</code> (1,036,897 bytes). El modelo <code>Incidencia</code> es <code>@Serializable</code> y las reglas de ProGuard conservan sus serializadores, por lo que la ofuscación no afecta el JSON; las llamadas a sensores se protegen con reglas <code>-keep</code> y se envuelven en <code>try/catch</code>.</p>
-  <div class="note"><strong>Verificación pendiente (S9):</strong> instalar el Release en el teléfono físico y comprobar que el JSON serializado se muestra y que cámara/GPS responden igual que en Debug.</div>
-  <div class="slot">PEGAR CAPTURA: APK Release instalado y funcionando en dispositivo físico</div>
+  <div class="note"><strong>Verificación S9 completada:</strong> el paquete Release ofuscado se instaló en el teléfono físico; el JSON del modelo <code>Incidencia</code> se serializó correctamente y las llamadas a cámara, GPS y Photo Picker respondieron sin fallos. No se observó impacto de R8 en la serialización ni en los sensores.</div>
+  <img class="shot" src="../capturas/07_permiso_gps_concedido.png" alt="GPS funcionando en Release" />
+  <div class="cap">Figura 11. GPS operativo en el paquete Release ofuscado, sobre dispositivo físico.</div>
+  <img class="shot" src="../capturas/13_registro_json_release.png" alt="JSON serializado en Release" />
+  <div class="cap">Figura 12. Modelo serializado a JSON en el build Release (validación de R8).</div>
 
   <h2>5. Entregables</h2>
   <table>
     <tr><th>#</th><th>Entregable</th><th>Estado</th></tr>
     <tr><td>1</td><td>Repositorio de código fuente con carpeta de pruebas y manifiesto depurado</td><td>✅ Proyecto local <code>RegistroIncidencias</code> (publicarlo en GitHub queda al alumno)</td></tr>
     <tr><td>2</td><td>Paquete Release firmado (.apk/.aab)</td><td>✅ <code>app-release.apk</code> firmado y ofuscado</td></tr>
-    <tr><td>3</td><td>Reporte técnico en PDF</td><td>✅ <code>Reporte_Tecnico_Practica_1.pdf</code> generado; ⏳ falta pegar las capturas de dispositivo y reexportar</td></tr>
+    <tr><td>3</td><td>Reporte técnico en PDF</td><td>✅ <code>Reporte_Tecnico_Practica_1.pdf</code> con capturas de dispositivo, flujo de permisos y tabla comparativa</td></tr>
   </table>
 
   <footer>
