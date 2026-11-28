@@ -245,7 +245,7 @@ fun RegistroIncidenciasApp() {
                 TarjetaPermiso(
                     titulo = "Cámara",
                     estado = camara,
-                    habilitado = true,
+                    habilitado = camara != EstadoPermiso.DENEGADO,
                     textoBoton = "Capturar foto",
                     onAccion = {
                         if (camara == EstadoPermiso.CONCEDIDO) {
@@ -271,7 +271,7 @@ fun RegistroIncidenciasApp() {
                 TarjetaPermiso(
                     titulo = "Ubicación (GPS)",
                     estado = gps,
-                    habilitado = true,
+                    habilitado = gps != EstadoPermiso.DENEGADO,
                     textoBoton = "Obtener ubicación",
                     onAccion = {
                         if (gps == EstadoPermiso.CONCEDIDO) {
